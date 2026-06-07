@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六级单词背诵助手 Pro</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.container {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  width: 100%;
+  max-width: 680px;
+  padding: 24px;
+  position: relative;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #f0f0f0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.title { font-size: 20px; font-weight: bold; color: #333; }
+.mode-label {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.mode-label.easy { background: #c6f6d5; color: #22543d; }
+.mode-label.medium { background: #feebc8; color: #744210; }
+.mode-label.hard { background: #fed7d7; color: #742a2a; }
+.mode-label.challenge { background: #e9d8fd; color: #44337a; }
+.mode-label.all { background: #bee3f8; color: #2a4365; }
+.stats {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: #666;
+}
+.stat-item {
+  background: #f5f5f5;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.stat-item span { font-weight: bold; color: #667eea; }
+
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.mode-tab {
+  flex: 1;
+  min-width: 70px;
+  padding: 10px 6px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s;
+  text-align: center;
+}
+.mode-tab:hover { border-color: #667eea; color: #667eea; }
+.mode-tab.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.mode-select { text-align: center; padding: 10px 0; }
+.mode-select h2 { font-size: 22px; margin-bottom: 6px; color: #2d3748; }
+.mode-select .subtitle { color: #718096; margin-bottom: 20px; font-size: 14px; }
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.level-card {
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+.level-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.level-card.easy:hover, .level-card.easy.selected { border-color: #48bb78; background: #f0fff4; }
+.level-card.medium:hover, .level-card.medium.selected { border-color: #ed8936; background: #fffaf0; }
+.level-card.hard:hover, .level-card.hard.selected { border-color: #f56565; background: #fff5f5; }
+.level-card.challenge:hover, .level-card.challenge.selected { border-color: #805ad5; background: #faf5ff; }
+.level-card.all:hover, .level-card.all.selected { border-color: #4299e1; background: #ebf8ff; }
+.level-icon { font-size: 32px; margin-bottom: 8px; }
+.level-name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+.level-count { font-size: 13px; color: #718096; }
+.level-desc { font-size: 11px; color: #a0aec0; margin-top: 4px; }
+.btn-start {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4); }
+.btn-start:disabled { background: #cbd5e0; cursor: not-allowed; transform: none; }
+.btn-back {
+  background: none;
+  border: 2px solid #e2e8f0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #718096;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+.btn-back:hover { border-color: #667eea; color: #667eea; }
+
+.progress-bar { width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 3px; transition: width 0.5s; }
+.progress-text { text-align: center; font-size: 12px; color: #666; margin-bottom: 12px; }
+.card-container { perspective: 1000px; margin-bottom: 16px; }
+.word-card {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 14px;
+  padding: 36px 20px;
+  text-align: center;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+.word-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+.word-text { font-size: 36px; font-weight: bold; color: #2d3748; margin-bottom: 12px; letter-spacing: 1px; }
+.word-meaning { font-size: 17px; color: #4a5568; line-height: 1.5; opacity: 0; transform: translateY(10px); transition: all 0.3s; padding: 0 10px; }
+.word-meaning.show { opacity: 1; transform: translateY(0); }
+.hint-text { position: absolute; bottom: 12px; font-size: 12px; color: #999; }
+.controls { display: flex; gap: 12px; margin-bottom: 12px; }
+.btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-know { background: #48bb78; color: white; }
+.btn-know:hover { background: #38a169; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(72,187,120,0.4); }
+.btn-unknow { background: #f56565; color: white; }
+.btn-unknow:hover { background: #e53e3e; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,101,101,0.4); }
+.btn-show { background: #ed8936; color: white; width: 100%; margin-bottom: 12px; }
+.btn-show:hover { background: #dd6b20; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(237,137,54,0.4); }
+.btn-prev { background: #a0aec0; color: white; }
+.btn-prev:hover { background: #718096; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(160,174,192,0.4); }
+
+.wrong-book { display: none; }
+.wrong-list { max-height: 400px; overflow-y: auto; }
+.wrong-item {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s;
+}
+.wrong-item:hover { transform: translateX(4px); }
+.wrong-word-info { flex: 1; }
+.wrong-word { font-size: 18px; font-weight: bold; color: #2d3748; margin-bottom: 3px; }
+.wrong-meaning { font-size: 14px; color: #4a5568; }
+.wrong-actions { display: flex; gap: 6px; }
+.btn-small { padding: 6px 12px; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.btn-review { background: #667eea; color: white; }
+.btn-review:hover { background: #5a67d8; }
+.btn-remove { background: #e2e8f0; color: #4a5568; }
+.btn-remove:hover { background: #cbd5e0; }
+.empty-state { text-align: center; padding: 50px 20px; color: #999; }
+.empty-state .icon { font-size: 50px; margin-bottom: 12px; }
+.empty-state p { font-size: 16px; }
+
+.search-box {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.search-box:focus { border-color: #667eea; }
+.search-results { max-height: 420px; overflow-y: auto; }
+.search-item {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s;
+}
+.search-item:hover { background: #edf2f7; }
+.search-word { font-size: 18px; font-weight: bold; color: #2d3748; margin-bottom: 4px; }
+.search-meaning { font-size: 14px; color: #4a5568; }
+.search-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  margin-left: 8px;
+  font-weight: 600;
+}
+.tag-easy { background: #c6f6d5; color: #22543d; }
+.tag-medium { background: #feebc8; color: #744210; }
+.tag-hard { background: #fed7d7; color: #742a2a; }
+.tag-challenge { background: #e9d8fd; color: #44337a; }
+
+.finish-screen { display: none; text-align: center; padding: 24px 16px; }
+.finish-screen .icon { font-size: 60px; margin-bottom: 12px; }
+.finish-screen h2 { font-size: 24px; color: #2d3748; margin-bottom: 8px; }
+.finish-screen p { font-size: 15px; color: #666; margin-bottom: 18px; }
+.finish-stats { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; }
+.finish-stat { text-align: center; }
+.finish-stat .number { font-size: 30px; font-weight: bold; color: #667eea; }
+.finish-stat .label { font-size: 12px; color: #666; margin-top: 4px; }
+.finish-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+.shake { animation: shake 0.4s; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeIn 0.4s; }
+@keyframes success { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+.success-pulse { animation: success 0.3s; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+
+@media (max-width: 480px) {
+  .container { padding: 16px; }
+  .word-text { font-size: 30px; }
+  .btn { font-size: 14px; padding: 10px 14px; }
+  .title { font-size: 17px; }
+  .level-grid { grid-template-columns: 1fr; }
+  .mode-tab { font-size: 13px; padding: 8px 4px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="title">📚 六级单词背诵 Pro</div>
+      <span id="modeLabel" class="mode-label" style="display:none"></span>
+    </div>
+    <div class="stats">
+      <div class="stat-item">已掌握: <span id="masteredCount">0</span></div>
+      <div class="stat-item">错题: <span id="wrongCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs" style="display:none">
+    <div class="mode-tab active" onclick="switchTab('learn')">📖 学习</div>
+    <div class="mode-tab" onclick="switchTab('wrong')">❌ 错题本<span class="wrong-count" id="wrongBadge" style="display:none;background:#f56565;color:white;font-size:11px;padding:2px 7px;border-radius:10px;margin-left:4px">0</span></div>
+    <div class="mode-tab" onclick="switchTab('search')">🔍 搜索</div>
+  </div>
+
+  <div class="mode-select" id="modeSelect">
+    <h2>选择难度等级</h2>
+    <p class="subtitle">精选约 2200+ 六级中高阶核心词汇</p>
+    <div class="level-grid">
+      <div class="level-card easy" onclick="selectLevel('easy')">
+        <div class="level-icon">🌱</div>
+        <div class="level-name">基础巩固</div>
+        <div class="level-count">约 550 词</div>
+        <div class="level-desc">四级向六级过渡的核心词</div>
+      </div>
+      <div class="level-card medium" onclick="selectLevel('medium')">
+        <div class="level-icon">🌿</div>
+        <div class="level-name">标准核心</div>
+        <div class="level-count">约 600 词</div>
+        <div class="level-desc">历年真题高频考查词汇</div>
+      </div>
+      <div class="level-card hard" onclick="selectLevel('hard')">
+        <div class="level-icon">🌲</div>
+        <div class="level-name">进阶提升</div>
+        <div class="level-count">约 550 词</div>
+        <div class="level-desc">六级中较难及易混词汇</div>
+      </div>
+      <div class="level-card challenge" onclick="selectLevel('challenge')">
+        <div class="level-icon">🔥</div>
+        <div class="level-name">高分挑战</div>
+        <div class="level-count">约 500 词</div>
+        <div class="level-desc">学术低频及高阶表达</div>
+      </div>
+      <div class="level-card all" onclick="selectLevel('all')" style="grid-column: 1 / -1">
+        <div class="level-icon">🚀</div>
+        <div class="level-name">完整词库</div>
+        <div class="level-count">约 2200 词</div>
+        <div class="level-desc">全部收录，终极挑战</div>
+      </div>
+    </div>
+    <button class="btn-start" id="startBtn" onclick="startLearning()" disabled>请选择难度</button>
+  </div>
+
+  <div id="learnMode" style="display:none">
+    <button class="btn-back" onclick="backToMenu()">← 返回选关</button>
+    <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">第 1 / 550 个单词</div>
+    <div style="text-align:center;margin-bottom:8px;height:32px">
+      <button class="btn-small btn-prev" id="prevBtn" onclick="goToPrevWord()" style="display:none">⬆ 上一个</button>
+    </div>
+    <div class="card-container">
+      <div class="word-card" id="wordCard" onclick="showMeaning()">
+        <div class="word-text" id="wordText">Loading...</div>
+        <div class="word-meaning" id="wordMeaning"></div>
+        <div class="hint-text" id="hintText">点击卡片或按空格显示释义</div>
+      </div>
+    </div>
+    <button class="btn btn-show" id="showBtn" onclick="showMeaning()">👆 显示释义</button>
+    <div class="controls" id="controls" style="display:none">
+      <button class="btn btn-unknow" onclick="markWrong()">😵 不认识</button>
+      <button class="btn btn-know" onclick="markKnown()">😊 认识</button>
+    </div>
+  </div>
+
+  <div class="wrong-book" id="wrongMode">
+    <button class="btn-back" onclick="switchTab('learn')">← 返回学习</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="color:#2d3748;font-size:16px">我的错题本</h3>
+      <button class="btn-small btn-review" onclick="reviewAllWrong()" id="reviewAllBtn" style="display:none">复习全部</button>
+    </div>
+    <div class="wrong-list" id="wrongList"></div>
+  </div>
+
+  <div id="searchMode" style="display:none">
+    <button class="btn-back" onclick="switchTab('learn')">← 返回学习</button>
+    <h3 style="color:#2d3748;font-size:16px;margin-bottom:10px">🔍 全库搜索</h3>
+    <input type="text" class="search-box" id="searchInput" placeholder="输入英文单词或中文释义搜索..." oninput="doSearch()">
+    <div class="search-results" id="searchResults">
+      <div class="empty-state"><div class="icon">🔎</div><p>输入关键词开始搜索全部词库</p></div>
+    </div>
+  </div>
+
+  <div class="finish-screen" id="finishScreen">
+    <div class="icon">🎉</div>
+    <h2>恭喜完成本轮学习！</h2>
+    <p id="finishMsg">坚持就是胜利，继续加油！</p>
+    <div class="finish-stats">
+      <div class="finish-stat"><div class="number" id="finishMastered">0</div><div class="label">本轮掌握</div></div>
+      <div class="finish-stat"><div class="number" id="finishWrong">0</div><div class="label">当前错题</div></div>
+    </div>
+    <div class="finish-buttons">
+      <button class="btn btn-show" onclick="restartSameLevel()" style="width:auto;padding:12px 24px">🔄 再来一轮</button>
+      <button class="btn btn-know" onclick="backToMenu()" style="width:auto;padding:12px 24px">📋 选择难度</button>
+    </div>
+  </div>
+</div>
+
+<script src="cet6_words.js"></script>
+<script>
+// ==================== 状态管理 ====================
+let currentIndex = 0;
+let currentLevel = '';
+let currentWordList = [];
+let masteredInSession = new Set();
+let wrongWords = JSON.parse(localStorage.getItem('cet6_wrong_words') || '[]');
+let isShowingMeaning = false;
+let currentTab = 'learn';
+let reviewWrongMode = false;
+let reviewList = [];
+
+// ==================== 初始化 ====================
+function init() {
+    updateStats();
+    renderWrongList();
+}
+
+function getSelectedLevelData() {
+    if (currentLevel === 'all') {
+        return [...wordLibrary.easy, ...wordLibrary.medium, ...wordLibrary.hard, ...wordLibrary.challenge];
+    }
+    return wordLibrary[currentLevel] || [];
+}
+
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ==================== 模式选择 ====================
+let selectedLevelTemp = '';
+function selectLevel(level) {
+    selectedLevelTemp = level;
+    document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+    const map = {easy:0, medium:1, hard:2, challenge:3, all:4};
+    document.querySelectorAll('.level-card')[map[level]].classList.add('selected');
+    const names = {easy:'基础巩固', medium:'标准核心', hard:'进阶提升', challenge:'高分挑战', all:'完整词库'};
+    document.getElementById('startBtn').textContent = '\u1f680 开始 ' + names[level];
+    document.getElementById('startBtn').disabled = false;
+}
+
+function startLearning() {
+    if (!selectedLevelTemp) return;
+    currentLevel = selectedLevelTemp;
+    currentWordList = shuffleArray(getSelectedLevelData());
+    currentIndex = 0;
+    masteredInSession.clear();
+    reviewWrongMode = false;
+    
+    const labelMap = {
+        easy: {text: '基础', cls: 'easy'},
+        medium: {text: '核心', cls: 'medium'},
+        hard: {text: '进阶', cls: 'hard'},
+        challenge: {text: '挑战', cls: 'challenge'},
+        all: {text: '全部', cls: 'all'}
+    };
+    const info = labelMap[currentLevel];
+    const label = document.getElementById('modeLabel');
+    label.textContent = info.text;
+    label.className = 'mode-label ' + info.cls;
+    label.style.display = 'inline-block';
+    
+    document.getElementById('modeSelect').style.display = 'none';
+    document.getElementById('modeTabs').style.display = 'flex';
+    document.getElementById('learnMode').style.display = 'block';
+    document.getElementById('wrongMode').style.display = 'none';
+    document.getElementById('searchMode').style.display = 'none';
+    document.getElementById('finishScreen').style.display = 'none';
+    switchTab('learn');
+    showWord();
+}
+
+function backToMenu() {
+    document.getElementById('modeSelect').style.display = 'block';
+    document.getElementById('modeTabs').style.display = 'none';
+    document.getElementById('learnMode').style.display = 'none';
+    document.getElementById('wrongMode').style.display = 'none';
+    document.getElementById('searchMode').style.display = 'none';
+    document.getElementById('finishScreen').style.display = 'none';
+    document.getElementById('modeLabel').style.display = 'none';
+    selectedLevelTemp = '';
+    reviewWrongMode = false;
+    currentWordList = [];
+    currentIndex = 0;
+    document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('startBtn').textContent = '请选择难度';
+    document.getElementById('startBtn').disabled = true;
+}
+
+// ==================== 显示单词 ====================
+function showWord() {
+    const list = reviewWrongMode ? reviewList : currentWordList;
+    if (!list.length) {
+        document.getElementById('wordText').textContent = '无单词';
+        return;
+    }
+    if (currentIndex >= list.length) {
+        showFinishScreen();
+        return;
+    }
+    const word = list[currentIndex];
+    document.getElementById('wordText').textContent = word.word;
+    document.getElementById('wordMeaning').textContent = word.meaning;
+    document.getElementById('wordMeaning').classList.remove('show');
+    document.getElementById('hintText').textContent = '点击卡片或按空格显示释义';
+    document.getElementById('showBtn').style.display = 'block';
+    document.getElementById('controls').style.display = 'none';
+    document.getElementById('wordCard').classList.remove('shake', 'success-pulse');
+    isShowingMeaning = false;
+    const total = list.length;
+    const progress = ((currentIndex / total) * 100).toFixed(1);
+    document.getElementById('progressBar').style.width = progress + '%';
+    document.getElementById('progressText').textContent = '第 ' + (currentIndex + 1) + ' / ' + total + ' 个单词';
+    const prevBtn = document.getElementById('prevBtn');
+    if (prevBtn) {
+        prevBtn.style.display = currentIndex > 0 ? 'inline-block' : 'none';
+    }
+    document.querySelector('.word-card').classList.add('fade-in');
+    setTimeout(() => {
+        document.querySelector('.word-card').classList.remove('fade-in');
+    }, 500);
+}
+
+function showMeaning() {
+    if (isShowingMeaning) return;
+    isShowingMeaning = true;
+    document.getElementById('wordMeaning').classList.add('show');
+    document.getElementById('hintText').textContent = '';
+    document.getElementById('showBtn').style.display = 'none';
+    document.getElementById('controls').style.display = 'flex';
+}
+
+// ==================== 标记认识/不认识 ====================
+function markKnown() {
+    const list = reviewWrongMode ? reviewList : currentWordList;
+    const word = list[currentIndex];
+    masteredInSession.add(word.word);
+    document.getElementById('wordCard').classList.add('success-pulse');
+    if (reviewWrongMode) {
+        removeFromWrongBook(word.word);
+    }
+    updateStats();
+    setTimeout(() => {
+        currentIndex++;
+        showWord();
+    }, 300);
+}
+
+function goToPrevWord() {
+    if (currentIndex <= 0) return;
+    currentIndex--;
+    const list = reviewWrongMode ? reviewList : currentWordList;
+    const word = list[currentIndex];
+    // 如果之前标记过认识，撤销该记录，让用户重新判断
+    if (masteredInSession.has(word.word)) {
+        masteredInSession.delete(word.word);
+    }
+    showWord();
+}
+
+function markWrong() {
+    const list = reviewWrongMode ? reviewList : currentWordList;
+    const word = list[currentIndex];
+    document.getElementById('wordCard').classList.add('shake');
+    if (!wrongWords.find(w => w.word === word.word)) {
+        wrongWords.push({
+            word: word.word,
+            meaning: word.meaning,
+            date: new Date().toLocaleDateString()
+        });
+        saveWrongWords();
+    }
+    updateStats();
+    setTimeout(() => {
+        currentIndex++;
+        showWord();
+    }, 400);
+}
+
+// ==================== 错题本 ====================
+function saveWrongWords() {
+    localStorage.setItem('cet6_wrong_words', JSON.stringify(wrongWords));
+}
+
+function removeFromWrongBook(wordStr) {
+    wrongWords = wrongWords.filter(w => w.word !== wordStr);
+    saveWrongWords();
+    updateStats();
+}
+
+function renderWrongList() {
+    const listContainer = document.getElementById('wrongList');
+    const reviewBtn = document.getElementById('reviewAllBtn');
+    if (wrongWords.length === 0) {
+        listContainer.innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>太棒了！错题本空空如也</p><p style="font-size:0.85rem;color:#94a3b8;margin-top:8px">在学习或搜索中标记"不认识"的单词会自动加入这里</p></div>';
+        if (reviewBtn) reviewBtn.style.display = 'none';
+        return;
+    }
+    if (reviewBtn) reviewBtn.style.display = 'inline-block';
+    listContainer.innerHTML = wrongWords.map((item, index) => 
+        '<div class="wrong-item">' +
+            '<div class="wrong-word-info"><div class="wrong-word">' + item.word + '</div><div class="wrong-meaning">' + item.meaning + '</div></div>' +
+            '<div class="wrong-actions">' +
+                '<button class="btn-small btn-review" onclick="reviewSingleWord(' + index + ')">复习</button>' +
+                '<button class="btn-small btn-remove" onclick="removeWrongWord(' + index + ')">移除</button>' +
+            '</div>' +
+        '</div>'
+    ).join('');
+}
+
+function removeWrongWord(index) {
+    wrongWords.splice(index, 1);
+    saveWrongWords();
+    renderWrongList();
+    updateStats();
+}
+
+function reviewSingleWord(index) {
+    reviewList = [wrongWords[index]];
+    reviewWrongMode = true;
+    currentIndex = 0;
+    switchTab('learn');
+    showWord();
+}
+
+function reviewAllWrong() {
+    if (wrongWords.length === 0) {
+        alert('错题本为空！');
+        return;
+    }
+    reviewList = [...wrongWords];
+    reviewWrongMode = true;
+    currentIndex = 0;
+    switchTab('learn');
+    showWord();
+}
+
+// ==================== Tab切换 ====================
+function switchTab(tab) {
+    currentTab = tab;
+    const tabs = document.querySelectorAll('.mode-tab');
+    tabs.forEach((t, i) => {
+        if ((tab === 'learn' && i === 0) || (tab === 'wrong' && i === 1) || (tab === 'search' && i === 2)) {
+            t.classList.add('active');
+        } else {
+            t.classList.remove('active');
+        }
+    });
+    if (tab === 'learn') {
+        document.getElementById('learnMode').style.display = 'block';
+        document.getElementById('wrongMode').style.display = 'none';
+        document.getElementById('searchMode').style.display = 'none';
+        document.getElementById('finishScreen').style.display = 'none';
+        if (currentIndex >= currentWordList.length && !reviewWrongMode && currentWordList.length > 0) {
+            currentIndex = 0;
+            masteredInSession.clear();
+            currentWordList = shuffleArray(getSelectedLevelData());
+            showWord();
+        } else if (reviewWrongMode && currentIndex >= reviewList.length) {
+            currentIndex = 0;
+            showWord();
+        }
+    } else if (tab === 'wrong') {
+        document.getElementById('learnMode').style.display = 'none';
+        document.getElementById('wrongMode').style.display = 'block';
+        document.getElementById('searchMode').style.display = 'none';
+        document.getElementById('finishScreen').style.display = 'none';
+        renderWrongList();
+    } else {
+        document.getElementById('learnMode').style.display = 'none';
+        document.getElementById('wrongMode').style.display = 'none';
+        document.getElementById('searchMode').style.display = 'block';
+        document.getElementById('finishScreen').style.display = 'none';
+    }
+}
+
+// ==================== 搜索功能 ====================
+function doSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const resultsContainer = document.getElementById('searchResults');
+    if (!query) {
+        resultsContainer.innerHTML = '<div class="empty-state"><div class="icon">\u1f50e</div><p>输入关键词开始搜索全部词库</p></div>';
+        return;
+    }
+    const allWords = [...wordLibrary.easy, ...wordLibrary.medium, ...wordLibrary.hard, ...wordLibrary.challenge];
+    const results = allWords.filter(w => 
+        w.word.toLowerCase().includes(query) || 
+        w.meaning.toLowerCase().includes(query)
+    );
+    if (results.length === 0) {
+        resultsContainer.innerHTML = '<div class="empty-state"><div class="icon">\u1f615</div><p>未找到匹配的单词</p></div>';
+        return;
+    }
+    const getLevelTag = (word) => {
+        if (wordLibrary.easy.find(w => w.word === word)) return '<span class="search-tag tag-easy">基础</span>';
+        if (wordLibrary.medium.find(w => w.word === word)) return '<span class="search-tag tag-medium">核心</span>';
+        if (wordLibrary.hard.find(w => w.word === word)) return '<span class="search-tag tag-hard">进阶</span>';
+        return '<span class="search-tag tag-challenge">挑战</span>';
+    };
+    resultsContainer.innerHTML = results.map(w => 
+        '<div class="search-item">' +
+            '<div style="flex:1">' +
+                '<div class="search-word">' + w.word + getLevelTag(w.word) + '</div>' +
+                '<div class="search-meaning">' + w.meaning + '</div>' +
+            '</div>' +
+            '<div class="wrong-actions">' +
+                `<button class="btn-small btn-unknow" onclick="addToWrongBook('${w.word}', '${escapeJsString(w.meaning)}')">加入错题</button>` +
+            '</div>' +
+        '</div>'
+    ).join('');
+}
+
+function escapeJsString(str) {
+    return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+function addToWrongBook(word, meaning) {
+    if (!wrongWords.find(w => w.word === word)) {
+        wrongWords.push({word: word, meaning: meaning, date: new Date().toLocaleDateString()});
+        saveWrongWords();
+        updateStats();
+        alert('已加入错题本！');
+    } else {
+        alert('该单词已在错题本中！');
+    }
+}
+
+// ==================== 完成界面 ====================
+function showFinishScreen() {
+    document.getElementById('learnMode').style.display = 'none';
+    document.getElementById('wrongMode').style.display = 'none';
+    document.getElementById('searchMode').style.display = 'none';
+    document.getElementById('finishScreen').style.display = 'block';
+    document.getElementById('finishMastered').textContent = masteredInSession.size;
+    document.getElementById('finishWrong').textContent = wrongWords.length;
+
+    const total = reviewWrongMode ? reviewList.length : currentWordList.length;
+    const titleEl = document.querySelector('#finishScreen h2');
+
+    if (reviewWrongMode) {
+        titleEl.textContent = '错题复习完成！';
+        let msg = '继续巩固，把这些单词彻底掌握！';
+        if (masteredInSession.size === total && total > 0) {
+            msg = '太棒了！本轮错题全部消灭！错题本已自动更新 ✅';
+        } else if (masteredInSession.size / total > 0.5) {
+            msg = '进度不错，剩余的错题记得再来一轮哦！';
+        }
+        document.getElementById('finishMsg').textContent = msg;
+        // 复习模式下按钮改为"再来一轮复习"和"返回错题本"
+        document.querySelector('#finishScreen .finish-buttons').innerHTML =
+            '<button class="btn btn-show" onclick="restartReview()" style="width:auto;padding:12px 24px">🔄 再来一轮复习</button>' +
+            '<button class="btn btn-know" onclick="switchTab(\'wrong\')" style="width:auto;padding:12px 24px">📖 返回错题本</button>';
+    } else {
+        titleEl.textContent = '恭喜完成本轮学习！';
+        let msg = '坚持就是胜利，继续加油！';
+        if (masteredInSession.size === total && total > 0) {
+            msg = '完美通关！本轮所有单词都掌握了！\u1f31f';
+        } else if (masteredInSession.size / total > 0.8) {
+            msg = '表现很棒！再复习一下错题就完美了！';
+        } else if (masteredInSession.size / total > 0.5) {
+            msg = '不错的进度，错题本里的词记得多复习哦！';
+        }
+        document.getElementById('finishMsg').textContent = msg;
+        // 学习模式下恢复默认按钮
+        document.querySelector('#finishScreen .finish-buttons').innerHTML =
+            '<button class="btn btn-show" onclick="restartSameLevel()" style="width:auto;padding:12px 24px">🔄 再来一轮</button>' +
+            '<button class="btn btn-know" onclick="backToMenu()" style="width:auto;padding:12px 24px">📋 选择难度</button>';
+    }
+}
+
+function restartSameLevel() {
+    currentIndex = 0;
+    masteredInSession.clear();
+    reviewWrongMode = false;
+    currentWordList = shuffleArray(getSelectedLevelData());
+    document.getElementById('learnMode').style.display = 'block';
+    document.getElementById('finishScreen').style.display = 'none';
+    showWord();
+}
+
+function restartReview() {
+    if (wrongWords.length === 0) {
+        alert('错题本已清空！');
+        switchTab('wrong');
+        return;
+    }
+    currentIndex = 0;
+    masteredInSession.clear();
+    reviewWrongMode = true;
+    reviewList = shuffleArray([...wrongWords]);
+    document.getElementById('learnMode').style.display = 'block';
+    document.getElementById('finishScreen').style.display = 'none';
+    showWord();
+}
+
+// ==================== 统计更新 ====================
+function updateStats() {
+    document.getElementById('masteredCount').textContent = masteredInSession.size;
+    document.getElementById('wrongCount').textContent = wrongWords.length;
+    const badge = document.getElementById('wrongBadge');
+    if (wrongWords.length > 0) {
+        badge.textContent = wrongWords.length;
+        badge.style.display = 'inline';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// ==================== 键盘快捷键 ====================
+document.addEventListener('keydown', function(e) {
+    if (document.getElementById('learnMode').style.display === 'none') return;
+    if (document.getElementById('finishScreen').style.display === 'block') return;
+    if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        goToPrevWord();
+        return;
+    }
+    if (!isShowingMeaning) {
+        if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            showMeaning();
+        }
+    } else {
+        if (e.code === 'ArrowLeft') {
+            markWrong();
+        } else if (e.code === 'ArrowRight') {
+            markKnown();
+        }
+    }
+});
+
+// ==================== 启动 ====================
+init();
+</script>
+</body>
+</html>
